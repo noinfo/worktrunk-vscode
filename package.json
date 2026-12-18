@@ -19,7 +19,8 @@
   "main": "./extension.js",
   "activationEvents": [],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "package": "npx --yes @vscode/vsce@4 package"
   },
   "contributes": {
     "views": {

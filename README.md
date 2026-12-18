@@ -25,21 +25,26 @@ Status: early. See [plans/](plans/README.md) for what's done and what's next.
 - worktrunk on your `PATH`, or set `worktrunk.path`. Tested with worktrunk 0.80.
 - For `mr:` shortcuts, the GitLab CLI `glab` (for `pr:`, the GitHub CLI `gh`), as worktrunk needs them.
 
-## Install (no build step)
+## Install
+
+Download the `.vsix` from the [latest release](https://github.com/noinfo/worktrunk-vscode/releases/latest), then:
 
 ```sh
-git clone https://github.com/noinfo/worktrunk-vscode ~/.vscode/extensions/local.worktrunk-vscode-0.1.0
+code --install-extension worktrunk-vscode-<version>.vsix
 ```
 
-or package it as a `.vsix`:
-
-```sh
-npx @vscode/vsce package --allow-missing-repository
-code --install-extension worktrunk-vscode-0.1.0.vsix
-```
+Or package it yourself (no build step, only the packaging): `npm run package`.
 
 ## Development
 
 ```sh
-npm test   # unit tests, plain node, no dependencies
+npm test          # unit tests, plain node, no dependencies
+npm run package   # build the .vsix
 ```
+
+## Releasing
+
+1. Bump `version` in `package.json` and commit.
+2. Tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
+
+GitHub Actions runs the tests, builds the `.vsix` and publishes a release with it attached. The tag must match the version in `package.json`, or the build fails. Every other push to `main` also builds a `.vsix`, downloadable from the workflow run's artifacts.

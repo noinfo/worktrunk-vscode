@@ -5,19 +5,27 @@
 function parseList(json) {
   const data = JSON.parse(json);
   if (!Array.isArray(data.items)) throw new Error('unexpected `wt list` output: no items array');
-  return data.items.filter((i) => i.worktree && i.worktree.path).map(toRow);
+  const def = (data.repo && data.repo.default_branch) || 'main';
+  return data.items.filter((i) => i.worktree && i.worktree.path).map((i) => toRow(i, def));
 }
 
-function toRow(item) {
+function toRow(item, def) {
   const wt = item.worktree;
   const dirty = Object.entries(wt.changes || {}).some(([k, v]) => k !== 'diff' && v === true);
   const db = item.default_branch;
+  const up = item.upstream;
+  // No upstream but commits of its own: the whole branch exists only here.
+  const neverPushed = !up && !!item.branch && !wt.main && !!(db && db.ahead);
+  const unpushed = up ? up.ahead : neverPushed ? db.ahead : 0;
   const parts = [];
-  if (wt.main) parts.push('main');
+  if (wt.main) parts.push('main worktree');
   if (wt.current) parts.push('current');
-  if (db && db.ahead) parts.push(`↑${db.ahead}`);
-  if (db && db.behind) parts.push(`↓${db.behind}`);
-  if (dirty) parts.push('changes');
+  if (dirty) parts.push('● uncommitted');
+  if (up && up.ahead) parts.push(`⇡${up.ahead} unpushed`);
+  if (neverPushed) parts.push('⇡ never pushed');
+  if (up && up.behind) parts.push(`⇣${up.behind} to pull`);
+  const vs = [db && db.ahead ? `↑${db.ahead}` : '', db && db.behind ? `↓${db.behind}` : ''].filter(Boolean);
+  if (vs.length) parts.push(`${vs.join(' ')} vs ${def}`);
   return {
     label: item.branch || `(detached ${item.head ? item.head.short_sha : ''})`.replace(' )', ')'),
     branch: item.branch || null,
@@ -25,6 +33,8 @@ function toRow(item) {
     main: !!wt.main,
     current: !!wt.current,
     dirty,
+    unpushed,
+    neverPushed,
     description: parts.join(' · '),
     subject: item.head ? item.head.subject : '',
   };

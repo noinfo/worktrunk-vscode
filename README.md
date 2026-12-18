@@ -6,7 +6,14 @@ Status: early. See [plans/](plans/README.md) for what's done and what's next.
 
 ## Features
 
-- **Worktrees view** in the Source Control sidebar: every local worktree of the open repo, with main and current marked, commits ahead/behind the default branch, and uncommitted changes. It refreshes when worktrees are added or removed and when the window gets focus.
+- **Worktrees view** in the Source Control sidebar: every local worktree of the open repo. Each row shows:
+  - `● uncommitted`: staged, modified or untracked files in the worktree.
+  - `⇡2 unpushed`: commits not yet on the branch's upstream. `⇡ never pushed`: the branch has its own commits but no upstream at all.
+  - `⇣1 to pull`: the upstream has commits you don't have.
+  - `↑3 ↓1 vs main`: commits ahead of and behind the default branch.
+  - Rows with uncommitted changes get a `●` badge in the git "modified" color, rows with only unpushed commits a `⇡` badge in the git "untracked" color.
+
+  The view refreshes when worktrees are added or removed and when the window gets focus.
 - **wt: Switch Worktree…**: pick a worktree, or type a branch or a worktrunk shortcut (`mr:1111`, `pr:12`, `^` for the default branch, `-` for the previous worktree). It runs `wt switch`, so hooks run, then opens the worktree. Clicking a worktree in the view does the same.
 - **wt: Create Worktree…**: a new branch based on the default branch or any other branch, through `wt switch --create … --base …`. From a worktree's context menu, the base is that worktree's branch.
 - **wt: Remove Worktrees…**: pick one or several worktrees (those with uncommitted changes are marked), confirm, and they are removed through `wt remove`. Merged branches are deleted too, as worktrunk does by default. Also on each worktree in the view, where several can be selected at once.

@@ -159,7 +159,8 @@ class WorktreeProvider {
     item.description = row.description;
     item.tooltip = new vscode.MarkdownString(`**${row.label}**\n\n\`${row.path}\`\n\n${row.subject}`);
     item.iconPath = new vscode.ThemeIcon(row.current ? 'check' : row.main ? 'home' : 'git-branch');
-    item.resourceUri = vscode.Uri.file(row.path);
+    // Own scheme so only WorktreeDecorations colors these rows, not git's file decorations.
+    item.resourceUri = vscode.Uri.from({ scheme: 'worktrunk', path: row.path, query: decorationKey(row) });
     item.contextValue = row.main ? 'worktree.main' : row.current ? 'worktree.current' : 'worktree';
     if (!row.current) item.command = { command: 'worktrunk.switch', title: 'Switch', arguments: [row] };
     return item;
@@ -173,6 +174,20 @@ class WorktreeProvider {
       showError(e);
       return [];
     }
+  }
+}
+
+const decorationKey = (r) => (r.dirty ? 'd' : '') + (r.unpushed ? 'u' : '');
+
+/** Badge and label color: uncommitted wins over unpushed, as it is the easier one to lose. */
+class WorktreeDecorations {
+  provideFileDecoration(uri) {
+    if (uri.scheme !== 'worktrunk' || !uri.query) return;
+    const d = uri.query.includes('d'), u = uri.query.includes('u');
+    return new vscode.FileDecoration(
+      (d ? '●' : '') + (u ? '⇡' : ''),
+      [d && 'uncommitted changes', u && 'unpushed commits'].filter(Boolean).join(', '),
+      new vscode.ThemeColor(d ? 'gitDecoration.modifiedResourceForeground' : 'gitDecoration.untrackedResourceForeground'));
   }
 }
 
@@ -193,6 +208,7 @@ function activate(context) {
   const refresh = () => provider.refresh();
   context.subscriptions.push(
     log,
+    vscode.window.registerFileDecorationProvider(new WorktreeDecorations()),
     vscode.window.createTreeView('worktrunk.worktrees', { treeDataProvider: provider, canSelectMany: true }),
     vscode.commands.registerCommand('worktrunk.switch', (row) => switchCmd(refresh, row)),
     vscode.commands.registerCommand('worktrunk.create', (row) => createCmd(refresh, row)),

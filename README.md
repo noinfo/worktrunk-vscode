@@ -13,6 +13,8 @@ Status: early. See [plans/](plans/README.md) for what's done and what's next.
   - `↑3 ↓1 vs main`: commits ahead of and behind the default branch.
   - Rows with uncommitted changes get a `●` badge in the git "modified" color, rows with only unpushed commits a `⇡` badge in the git "untracked" color.
 
+  - A swatch icon in the worktree's window color (with a check mark on the current one). Uncolored worktrees, such as main by default, keep a plain icon.
+
   The view refreshes when worktrees are added or removed and when the window gets focus.
 - **wt: Switch Worktree…**: pick a worktree, or type a branch or a worktrunk shortcut (`mr:1111`, `pr:12`, `^` for the default branch, `-` for the previous worktree). It runs `wt switch`, so hooks run, then opens the worktree. Clicking a worktree in the view does the same.
 - **wt: Create Worktree…**: a new branch based on the default branch or any other branch, through `wt switch --create … --base …`. From a worktree's context menu, the base is that worktree's branch.

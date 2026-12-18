@@ -162,7 +162,8 @@ class WorktreeProvider {
     const item = new vscode.TreeItem(row.label);
     item.description = row.description;
     item.tooltip = new vscode.MarkdownString(`**${row.label}**\n\n\`${row.path}\`\n\n${row.subject}`);
-    item.iconPath = new vscode.ThemeIcon(row.current ? 'check' : row.main ? 'home' : 'git-branch');
+    item.iconPath = colors.iconFor(row.path, row.current)
+      || new vscode.ThemeIcon(row.current ? 'check' : row.main ? 'home' : 'git-branch');
     // Own scheme so only WorktreeDecorations colors these rows, not git's file decorations.
     item.resourceUri = vscode.Uri.from({ scheme: 'worktrunk', path: row.path, query: decorationKey(row) });
     item.contextValue = row.main ? 'worktree.main' : row.current ? 'worktree.current' : 'worktree';

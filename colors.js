@@ -323,7 +323,7 @@ function colorKeysFor(context, info) {
   const color = colorFor(key + seed, cfg);
   const keys = {};
   for (const t of cfg.get('targets', ['border', 'titleBar'])) Object.assign(keys, TARGETS[t]?.(color));
-  return Object.assign(keys, { __css: color.css, __key: key });
+  return Object.assign(keys, { __css: color.css, __key: key, __bg: color.base.bg, __fg: color.base.fg });
 }
 
 /** Writes the colors through VS Code's settings API into the current workspace scope. */
@@ -532,6 +532,7 @@ function activate(context) {
       if (!keys) return;
       await context.globalState.update(SEED_PREFIX + keys.__key, crypto.randomBytes(4).toString('hex'));
       await apply(context);
+      vscode.commands.executeCommand('worktrunk.refresh');
       const now = colorKeysFor(context, currentInfo());
       if (now) vscode.window.setStatusBarMessage(`Worktree color: ${now.__css}`, 4000);
     }),
@@ -540,6 +541,7 @@ function activate(context) {
       if (!keys) return;
       await context.globalState.update(SEED_PREFIX + keys.__key, undefined);
       await apply(context);
+      vscode.commands.executeCommand('worktrunk.refresh');
     }),
     vscode.commands.registerCommand('worktrunk.colors.show', () => {
       const keys = currentKey();
@@ -601,6 +603,25 @@ async function uriToOpen(root) {
   return fs.existsSync(file) ? vscode.Uri.file(file) : folder;
 }
 
+/**
+ * A small swatch icon in the worktree's color for the Worktrees view, or undefined when the
+ * worktree isn't colored. Tree icons can't take a color directly, so each color is an SVG file.
+ */
+function iconFor(root, current) {
+  if (!enabled) return undefined;
+  const keys = colorKeysFor(ctx, findGitInfo(root));
+  if (!keys) return undefined;
+  const file = path.join(ctx.globalStorageUri.fsPath, 'icons', `${keys.__bg.slice(1)}${current ? '-current' : ''}.svg`);
+  if (!fs.existsSync(file)) {
+    const check = current
+      ? `<path d="M4.5 8.2l2.3 2.3 4.7-4.9" fill="none" stroke="${keys.__fg}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`
+      : '';
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" fill="${keys.__bg}"/>${check}</svg>`);
+  }
+  return vscode.Uri.file(file);
+}
+
 /** Deletes the workspace file of a removed worktree. */
 function forget(root) {
   if (!enabled) return;
@@ -615,6 +636,7 @@ function forget(root) {
 module.exports = {
   activate,
   uriToOpen,
+  iconFor,
   forget,
   _test: { oklchToHex, colorFor, merge, parseJsonc, buildWorkspaceSettings, cleanupStaleWorkspaces, workspaceFileFor },
 };

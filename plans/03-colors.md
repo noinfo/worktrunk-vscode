@@ -9,6 +9,7 @@ Status: done, waiting for a test in real VS Code
 - [x] Keep existing workspace files, storage location and settings, so colors don't change for current users of worktree-colors. Re-roll seeds could not be carried over (see decisions).
 - [x] Removing a worktree also deletes its workspace file (no separate post-remove hook needed).
 - [x] Note in the README that worktree-colors should be uninstalled.
+- [x] Show each worktree's color in the Worktrees view (Fabian's request): a swatch icon, with a check mark for the current worktree.
 
 ## Decisions
 
@@ -18,10 +19,12 @@ Status: done, waiting for a test in real VS Code
 - Re-roll seeds lived in worktree-colors' `globalState`, which other extensions cannot read. Re-rolled worktrees go back to their hash color once; documented in the README.
 - Commands moved to `worktrunk.colors.*` ids under the `wt` palette category, so they don't clash if both extensions are installed.
 - If worktree-colors is still installed, this extension shows a warning and leaves colors alone, so the two don't fight over the same files.
+- Tree items can't take an arbitrary color (only theme color ids), so the swatch is a small SVG per color, written to this extension's own storage (`icons/<hex>.svg`). Re-roll and reset refresh the view.
 - Activation is now `onStartupFinished`, as coloring needs to run in every window.
 
 ## Test notes
 
 - Unit tests: workspace file naming matches `scripts/remove-vscode-workspace.sh`, colors are deterministic hex, settings mirroring keeps local overrides and puts colors on top.
 - Smoke test with stubbed `vscode` and real worktrunk 0.80: switching to a linked worktree writes its workspace file and opens that file; switching to main (not colored by default) opens the folder; removing the worktree deletes its workspace file.
+- Swatch icons: smoke test generates the expected SVG for a colored current worktree and a colored detached one, and keeps the plain icon for main. Not checked visually.
 - Not yet run inside a real VS Code window, and not yet tested side by side with worktree-colors installed.

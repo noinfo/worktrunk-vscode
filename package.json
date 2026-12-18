@@ -2,7 +2,7 @@
   "name": "worktrunk-vscode",
   "displayName": "Worktrunk",
   "description": "Manage git worktrees with worktrunk (wt) from inside VS Code, hooks included, and give every worktree its own window color.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "local",
   "license": "GPL-3.0-or-later",
   "repository": {

@@ -80,6 +80,47 @@ async function switchTo(args, title, refresh) {
 }
 
 const listRows = async () => parseList(await run(wtPath(), ['list', '--format', 'json'], cwd()));
+// One `wt list` per refresh, shared by the view and the status bar.
+let cached;
+const rows = () => (cached ||= listRows());
+
+/** Status bar: current worktree with its markers; click to switch. */
+async function updateStatus(item) {
+  let cur;
+  try { cur = cwd() && (await rows()).find((r) => r.current); } catch { /* the view reports errors */ }
+  if (!cur) return item.hide();
+  const marks = (cur.dirty ? ' ●' : '') + (cur.unpushed ? ` ⇡${cur.neverPushed ? '' : cur.unpushed}` : '');
+  item.text = `$(git-branch) ${cur.label}${marks}`;
+  item.tooltip = new vscode.MarkdownString(
+    `**${cur.label}**${cur.main ? ' (main worktree)' : ''}\n\n\`${cur.path}\`\n\n${cur.description}\n\nClick to switch worktree`);
+  item.show();
+}
+
+async function mergeCmd(refresh) {
+  let all;
+  try { all = await listRows(); } catch (e) { return showError(e); }
+  const cur = all.find((r) => r.current), main = all.find((r) => r.main);
+  if (!cur || cur.main || !cur.branch) {
+    return vscode.window.showInformationMessage('Worktrunk: run Merge from the window of a linked worktree with a branch.');
+  }
+  const ok = await vscode.window.showWarningMessage(
+    `Merge ${cur.label} into the default branch?`,
+    { modal: true, detail: 'wt merge commits any changes, squashes, rebases, fast-forwards the default branch and removes this worktree. Your hooks run as usual.' },
+    'Merge');
+  if (!ok) return;
+  try {
+    await wt(['merge', '--format', 'json'], `merging ${cur.label}`);
+    colors.forget(cur.path);
+    // This window's folder is gone now; reopen it on the main worktree.
+    if (main) {
+      await vscode.commands.executeCommand('vscode.openFolder', await colors.uriToOpen(main.path), { forceReuseWindow: true });
+    }
+  } catch (e) {
+    showError(e);
+  } finally {
+    refresh();
+  }
+}
 
 async function switchCmd(refresh, row) {
   if (row) return switchTo([row.branch || row.path], `switching to ${row.label}`, refresh);
@@ -174,7 +215,7 @@ class WorktreeProvider {
   async getChildren(row) {
     if (row || !cwd()) return [];
     try {
-      return await listRows();
+      return await rows();
     } catch (e) {
       showError(e);
       return [];
@@ -210,9 +251,14 @@ async function watchWorktrees(context, refresh) {
 function activate(context) {
   log = vscode.window.createOutputChannel('Worktrunk');
   const provider = new WorktreeProvider();
-  const refresh = () => provider.refresh();
+  const status = vscode.window.createStatusBarItem('worktrunk.current', vscode.StatusBarAlignment.Left, 100);
+  status.name = 'Worktrunk: current worktree';
+  status.command = 'worktrunk.switch';
+  const refresh = () => { cached = undefined; provider.refresh(); updateStatus(status); };
   context.subscriptions.push(
     log,
+    status,
+    vscode.commands.registerCommand('worktrunk.merge', () => mergeCmd(refresh)),
     vscode.window.registerFileDecorationProvider(new WorktreeDecorations()),
     vscode.window.createTreeView('worktrunk.worktrees', { treeDataProvider: provider, canSelectMany: true }),
     vscode.commands.registerCommand('worktrunk.switch', (row) => switchCmd(refresh, row)),
@@ -225,6 +271,7 @@ function activate(context) {
   );
   watchWorktrees(context, refresh);
   colors.activate(context);
+  updateStatus(status);
 }
 
 module.exports = { activate };

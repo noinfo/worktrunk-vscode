@@ -26,8 +26,8 @@ This folder is the living plan. Each step has its own file with its tasks, decis
 | 1 | [Scaffold and list worktrees](01-list.md) | done, needs a test in real VS Code |
 | 2 | [Create, switch and remove through `wt`](02-actions.md) | done, needs a test in real VS Code |
 | 3 | [Bring in the colors from worktree-colors](03-colors.md) | done, needs a test in real VS Code |
-| 4 | [Polish and package](04-polish.md) | not started |
+| 4 | [Polish and package](04-polish.md) | done, needs a test in real VS Code |
 
 ## Open questions
 
-- Should `wt merge` be in the extension? (Step 4, optional.)
+- None right now. All four steps are done; new ideas go here.

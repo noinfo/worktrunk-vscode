@@ -2,7 +2,7 @@
   "name": "worktrunk-vscode",
   "displayName": "Worktrunk",
   "description": "Manage git worktrees with worktrunk (wt) from inside VS Code, hooks included, and give every worktree its own window color.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "local",
   "license": "GPL-3.0-or-later",
   "repository": {
@@ -58,6 +58,12 @@
         "title": "Remove Worktrees…",
         "category": "wt",
         "icon": "$(trash)"
+      },
+      {
+        "command": "worktrunk.merge",
+        "title": "Merge Current Worktree…",
+        "category": "wt",
+        "icon": "$(git-merge)"
       },
       {
         "command": "worktrunk.refresh",
@@ -120,6 +126,11 @@
         },
         {
           "command": "worktrunk.remove",
+          "when": "view == worktrunk.worktrees",
+          "group": "overflow"
+        },
+        {
+          "command": "worktrunk.merge",
           "when": "view == worktrunk.worktrees",
           "group": "overflow"
         }

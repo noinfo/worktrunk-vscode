@@ -20,6 +20,7 @@ Status: done, waiting for a test in real VS Code
 - Commands moved to `worktrunk.colors.*` ids under the `wt` palette category, so they don't clash if both extensions are installed.
 - If worktree-colors is still installed, this extension shows a warning and leaves colors alone, so the two don't fight over the same files.
 - Tree items can't take an arbitrary color (only theme color ids), so the swatch is a small SVG per color, written to this extension's own storage (`icons/<hex>.svg`). Re-roll and reset refresh the view.
+- Windows opened from a workspace file always show the worktree as a root folder node in the Explorer (VS Code behaviour, same as worktree-colors after its reopen). Hiding it would need plain folder windows with colors in the repo's `.vscode/settings.json`, which Fabian ruled out. Kept as is (2026-12-18).
 - Activation is now `onStartupFinished`, as coloring needs to run in every window.
 
 ## Test notes

@@ -102,11 +102,6 @@
         "category": "wt"
       },
       {
-        "command": "worktrunk.colors.showLog",
-        "title": "Show Colors Log",
-        "category": "wt"
-      },
-      {
         "command": "worktrunk.colors.revealWorkspaces",
         "title": "Reveal Workspace Files",
         "category": "wt"
@@ -169,9 +164,9 @@
         "properties": {
           "worktrunk.path": {
             "type": "string",
-            "default": "wt",
+            "default": "",
             "scope": "machine",
-            "description": "Path to the worktrunk `wt` executable. Defaults to `wt` on your PATH."
+            "description": "Path to the worktrunk `wt` executable. Empty: `wt` on your PATH (`git-wt` on Windows, where `wt` is Windows Terminal)."
           },
           "worktrunk.openIn": {
             "type": "string",

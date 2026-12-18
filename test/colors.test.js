@@ -38,3 +38,19 @@ test('repo settings are mirrored, local overrides win, colors on top', () => {
     'workbench.colorCustomizations': { 'titleBar.activeBackground': '#123456' },
   });
 });
+
+test('cleanup deletes only workspace files of missing worktrees, never the kept one', () => {
+  const fs = require('fs'), os = require('os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wtc-'));
+  const ws = (name, folder) => {
+    fs.writeFileSync(path.join(dir, name), JSON.stringify({ folders: [{ path: folder }] }));
+    return path.join(dir, name);
+  };
+  ws('alive.code-workspace', dir);
+  ws('gone.code-workspace', path.join(dir, 'nope'));
+  const kept = ws('open.code-workspace', path.join(dir, 'nope'));
+  fs.writeFileSync(path.join(dir, 'other.json'), '{}');
+  assert.deepStrictEqual(c.cleanupStaleWorkspaces(dir, kept), ['gone.code-workspace']);
+  assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['alive.code-workspace', 'open.code-workspace', 'other.json']);
+  fs.rmSync(dir, { recursive: true });
+});

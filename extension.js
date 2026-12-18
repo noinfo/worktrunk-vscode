@@ -33,7 +33,8 @@ function run(cmd, args, cwd) {
   });
 }
 
-const wtPath = () => vscode.workspace.getConfiguration('worktrunk').get('path') || 'wt';
+// Windows Terminal installs its own `wt.exe`, so worktrunk is `git-wt` there.
+const wtPath = () => vscode.workspace.getConfiguration('worktrunk').get('path') || (process.platform === 'win32' ? 'git-wt' : 'wt');
 // shortcut: only the first workspace folder is used, upgrade when multi-root repos are needed
 const cwd = () => vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
 
@@ -82,7 +83,11 @@ async function switchTo(args, title, refresh) {
 const listRows = async () => parseList(await run(wtPath(), ['list', '--format', 'json'], cwd()));
 // One `wt list` per refresh, shared by the view and the status bar.
 let cached;
-const rows = () => (cached ||= listRows());
+let listing = 0; // `wt list` runs in flight, so focus refreshes don't pile up
+const rows = () => {
+  if (!cached) { listing++; cached = listRows().finally(() => listing--); }
+  return cached;
+};
 
 /** Status bar: current worktree with its markers; click to switch. */
 async function updateStatus(item) {
@@ -133,8 +138,14 @@ async function switchCmd(refresh, row) {
     qp.busy = false;
   }, showError);
   const target = await new Promise((resolve) => {
-    // Typed text that matches no row goes to `wt switch` as is, so worktrunk resolves it.
-    qp.onDidAccept(() => { resolve(qp.selectedItems[0]?.target || qp.value.trim()); qp.hide(); });
+    qp.onDidAccept(() => {
+      const v = qp.value.trim();
+      // worktrunk shortcuts (`-`, `^`, `@`, `pr:12`) can't be branch names, so a fuzzy row match like
+      // `feat-a` for `-` must not win. Other text picks the highlighted row, or goes to `wt switch` as is.
+      // shortcut: a new name that fuzzy-matches a row (`feat` vs `feat-a`) picks the row, upgrade if that bites.
+      resolve(/^[-^@]$|:/.test(v) ? v : qp.selectedItems[0]?.target || v);
+      qp.hide();
+    });
     qp.onDidHide(() => resolve(undefined));
   });
   qp.dispose();
@@ -214,12 +225,9 @@ class WorktreeProvider {
 
   async getChildren(row) {
     if (row || !cwd()) return [];
-    try {
-      return await rows();
-    } catch (e) {
-      showError(e);
-      return [];
-    }
+    // No error pop-up: this runs on every focus, and the welcome text links to the log.
+    // run() logs failed commands; this also logs output that doesn't parse.
+    try { return await rows(); } catch (e) { log.appendLine(`✗ ${e.message}`); return []; }
   }
 }
 
@@ -266,11 +274,11 @@ function activate(context) {
     vscode.commands.registerCommand('worktrunk.remove', (row, selected) => removeCmd(refresh, row, selected)),
     vscode.commands.registerCommand('worktrunk.refresh', refresh),
     vscode.commands.registerCommand('worktrunk.showLog', () => log.show()),
-    vscode.window.onDidChangeWindowState((s) => s.focused && refresh()),
+    vscode.window.onDidChangeWindowState((s) => s.focused && !listing && refresh()),
     vscode.workspace.onDidChangeWorkspaceFolders(refresh),
   );
   watchWorktrees(context, refresh);
-  colors.activate(context);
+  colors.activate(context, log);
   updateStatus(status);
 }
 

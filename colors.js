@@ -440,7 +440,8 @@ async function apply(context, { clear = false } = {}) {
   if (cfg.get('storage') === 'folderSettings') return applyToWorkspace(keys);
 
   // Default: never touch the repo's .vscode/settings.json. Hop into a generated workspace file instead.
-  if (!keys || !info) return;
+  // Only from the worktree root: the workspace file opens the root, which would lose an opened subfolder.
+  if (!keys || !info || info.root !== vscode.workspace.workspaceFolders?.[0]?.uri.fsPath) return;
   const file = workspaceFileFor(context, info.root);
   await syncWorkspaceFile(file, info.root, keys);
   const uri = vscode.Uri.file(file);
@@ -466,10 +467,13 @@ let lastRepoError = null;
 let enabled = false;
 /** @type {vscode.ExtensionContext} */
 let ctx;
-const log = (msg) => output?.appendLine(`[${new Date().toLocaleTimeString()}] ${msg}`);
+const log = (msg) => output?.appendLine(`[colors] ${msg}`);
 
-/** @param {vscode.ExtensionContext} context */
-function activate(context) {
+/**
+ * @param {vscode.ExtensionContext} context
+ * @param {vscode.OutputChannel} channel the shared Worktrunk log
+ */
+function activate(context, channel) {
   // Both extensions would fight over the same window and files.
   if (vscode.extensions.getExtension('local.worktree-colors')) {
     vscode.window.showWarningMessage(
@@ -478,8 +482,7 @@ function activate(context) {
   }
   enabled = true;
   ctx = context;
-  output = vscode.window.createOutputChannel('Worktree Colors');
-  context.subscriptions.push(output, vscode.commands.registerCommand('worktrunk.colors.showLog', () => output?.show()));
+  output = channel;
   const run = (opts) => apply(context, opts).catch((err) => log(`Error: ${err.stack || err}`));
 
   let timer;

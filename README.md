@@ -30,7 +30,7 @@ Every worktree gets its own window color. This used to be the separate [worktree
 
 **Coming from worktree-colors:** uninstall it (while it's installed, this extension leaves colors alone and says so). Your `worktreeColors.*` settings and the generated workspace files are reused as they are, so colors don't change. Re-rolled colors are the exception: VS Code keeps each extension's stored data separate, so worktrees you re-rolled go back to their default color once. Re-roll them again if you like.
 
-Switching or creating a worktree from this extension opens it straight through its colored workspace file, so there is no reopen. Opening a worktree as a plain folder (for example `code .`) still hops into the workspace file once, as before.
+Switching or creating a worktree from this extension opens it straight through its colored workspace file, so there is no reopen. Opening a worktree as a plain folder (for example `code .`) still hops into the workspace file once, as before. This only happens when the worktree's root folder is opened; a subfolder stays as it is, uncolored.
 
 ### How colors are made
 
@@ -121,7 +121,7 @@ If you'd rather not have the reopen, set `worktreeColors.autoReopen` to `false` 
 - **Remove Colors From This Window**
 - **Clean Up Workspace Files of Removed Worktrees**
 - **Reveal Workspace Files**
-- **Show Colors Log**: what was mirrored, which keys are local overrides, and any errors reading the repo's settings.
+- Color messages (what was mirrored, which keys are local overrides, errors reading the repo's settings) go to **wt: Show Log**, marked `[colors]`.
 
 ### Color settings (all user-level)
 
@@ -143,7 +143,7 @@ If you'd rather not have the reopen, set `worktreeColors.autoReopen` to `false` 
 
 | Setting | Default | |
 |---|---|---|
-| `worktrunk.path` | `wt` | path to the `wt` executable |
+| `worktrunk.path` | empty | path to the `wt` executable; empty means `wt` on your PATH (`git-wt` on Windows) |
 | `worktrunk.openIn` | `newWindow` | open worktrees in a `newWindow` or the `currentWindow` |
 
 ## Requirements

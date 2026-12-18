@@ -2,7 +2,7 @@
   "name": "worktrunk-vscode",
   "displayName": "Worktrunk",
   "description": "Manage git worktrees with worktrunk (wt) from inside VS Code, hooks included.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "local",
   "license": "GPL-3.0-or-later",
   "repository": {

@@ -1,6 +1,7 @@
 name: Build
 
 # Every push builds a .vsix (downloadable from the run's artifacts).
+# A push to main whose package.json version has no release yet creates release vX.Y.Z.
 # Publishing a release vX.Y.Z, or pushing a tag vX.Y.Z, attaches the .vsix to that release.
 on:
   push:
@@ -43,3 +44,11 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" *.vsix --title "$GITHUB_REF_NAME" --generate-notes
           fi
+      - name: Release new version from main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          gh release view "$tag" >/dev/null 2>&1 && { echo "$tag already released"; exit 0; }
+          gh release create "$tag" *.vsix --target "$GITHUB_SHA" --title "$tag" --generate-notes

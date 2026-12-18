@@ -51,7 +51,6 @@ npm run package   # build the .vsix
 
 ## Releasing
 
-1. Bump `version` in `package.json` and push to `main`.
-2. Either create a release `v0.2.0` on GitHub (Releases › Draft a new release, new tag `v0.2.0`), or tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
+Bump `version` in `package.json` and push to `main`. GitHub Actions runs the tests, builds the `.vsix` and, if that version has no release yet, creates release `vX.Y.Z` with the `.vsix` attached.
 
-GitHub Actions runs the tests, builds the `.vsix` and attaches it to the release (creating the release if you only pushed a tag). The tag must match the version in `package.json`, or the build fails. Every other push to `main` also builds a `.vsix`, downloadable from the workflow run's artifacts.
+Creating a release on GitHub by hand, or pushing a `vX.Y.Z` tag, also works: the `.vsix` is attached to it. The tag must match the version in `package.json`, or the build fails. Every other push to `main` also builds a `.vsix`, downloadable from the workflow run's artifacts.

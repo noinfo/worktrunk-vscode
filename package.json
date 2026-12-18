@@ -4,6 +4,7 @@
   "description": "Manage git worktrees with worktrunk (wt) from inside VS Code, hooks included.",
   "version": "0.1.0",
   "publisher": "local",
+  "license": "GPL-3.0-or-later",
   "repository": { "type": "git", "url": "https://github.com/noinfo/worktrunk-vscode" },
   "engines": { "vscode": "^1.84.0" },
   "categories": ["SCM Providers", "Other"],

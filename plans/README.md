@@ -1,0 +1,33 @@
+# Plan: worktrunk for VS Code
+
+A VS Code extension to manage git worktrees through [worktrunk](https://github.com/max-sixty/worktrunk) (`wt`), so worktrunk's lifecycle hooks run the same way as on the command line. It takes over the job of [worktree-colors](https://github.com/noinfo/worktree-colors).
+
+This folder is the living plan. Each step has its own file with its tasks, decisions and test notes. Update them when something is finished or changes during development or testing.
+
+## Goals
+
+- See the local worktrees of the current repo.
+- Create a worktree for a new branch, based on main or on another branch.
+- Switch to a worktree, from a sidebar and from the command palette.
+- Accept worktrunk shorthands when switching, such as GitLab's `mr:1111`.
+- Clean up: remove one or several local worktrees.
+- Give every worktree its own window color (worktree-colors' job).
+
+## Principles
+
+- Every action goes through the `wt` CLI, never plain `git worktree`, so hooks and config apply.
+- Plain JavaScript, no build step, no runtime dependencies (same style as worktree-colors).
+- Smallest complete change; see `AGENTS.md`.
+
+## Steps
+
+| # | Step | Status |
+|---|---|---|
+| 1 | [Scaffold and list worktrees](01-list.md) | in progress |
+| 2 | [Create, switch and remove through `wt`](02-actions.md) | not started |
+| 3 | [Bring in the colors from worktree-colors](03-colors.md) | not started |
+| 4 | [Polish and package](04-polish.md) | not started |
+
+## Open questions
+
+- Should `wt merge` be in the extension? (Step 4, optional.)

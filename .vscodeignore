@@ -1,5 +1,6 @@
 test/**
 plans/**
 AGENTS.md
+scripts/**
 .gitignore
 .github/**

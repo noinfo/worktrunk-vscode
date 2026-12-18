@@ -3,6 +3,7 @@ const vscode = require('vscode');
 const path = require('path');
 const { spawn } = require('child_process');
 const { parseList, needsApproval } = require('./worktrees');
+const colors = require('./colors');
 
 /** @type {vscode.OutputChannel} */
 let log;
@@ -63,7 +64,7 @@ async function wt(args, title) {
 async function open(target) {
   if (path.resolve(target) === path.resolve(cwd() || '')) return;
   const forceNewWindow = vscode.workspace.getConfiguration('worktrunk').get('openIn') !== 'currentWindow';
-  await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(target), { forceNewWindow });
+  await vscode.commands.executeCommand('vscode.openFolder', await colors.uriToOpen(target), { forceNewWindow });
 }
 
 /** `wt switch …`, then open the worktree it reports. */
@@ -143,7 +144,10 @@ async function removeCmd(refresh, row, selected) {
   if (!ok) return;
   const args = ['remove', ...rows.map((r) => r.branch || r.path), '--foreground'];
   if (dirty.length) args.push('--force');
-  try { await wt(args, `removing ${names}`); } catch (e) { showError(e); } finally { refresh(); }
+  try {
+    await wt(args, `removing ${names}`);
+    rows.forEach((r) => colors.forget(r.path));
+  } catch (e) { showError(e); } finally { refresh(); }
 }
 
 class WorktreeProvider {
@@ -219,6 +223,7 @@ function activate(context) {
     vscode.workspace.onDidChangeWorkspaceFolders(refresh),
   );
   watchWorktrees(context, refresh);
+  colors.activate(context);
 }
 
 module.exports = { activate };

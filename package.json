@@ -1,8 +1,8 @@
 {
   "name": "worktrunk-vscode",
   "displayName": "Worktrunk",
-  "description": "Manage git worktrees with worktrunk (wt) from inside VS Code, hooks included.",
-  "version": "0.2.0",
+  "description": "Manage git worktrees with worktrunk (wt) from inside VS Code, hooks included, and give every worktree its own window color.",
+  "version": "0.3.0",
   "publisher": "local",
   "license": "GPL-3.0-or-later",
   "repository": {
@@ -17,7 +17,9 @@
     "Other"
   ],
   "main": "./extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "scripts": {
     "test": "node --test",
     "package": "npx --yes @vscode/vsce@4 package"
@@ -67,6 +69,41 @@
         "command": "worktrunk.showLog",
         "title": "Show Log",
         "category": "wt"
+      },
+      {
+        "command": "worktrunk.colors.reroll",
+        "title": "Re-roll Color",
+        "category": "wt"
+      },
+      {
+        "command": "worktrunk.colors.reset",
+        "title": "Reset to Default Color",
+        "category": "wt"
+      },
+      {
+        "command": "worktrunk.colors.show",
+        "title": "Show Current Color",
+        "category": "wt"
+      },
+      {
+        "command": "worktrunk.colors.clear",
+        "title": "Remove Colors From This Window",
+        "category": "wt"
+      },
+      {
+        "command": "worktrunk.colors.cleanup",
+        "title": "Clean Up Workspace Files of Removed Worktrees",
+        "category": "wt"
+      },
+      {
+        "command": "worktrunk.colors.showLog",
+        "title": "Show Colors Log",
+        "category": "wt"
+      },
+      {
+        "command": "worktrunk.colors.revealWorkspaces",
+        "title": "Reveal Workspace Files",
+        "category": "wt"
       }
     ],
     "menus": {
@@ -115,30 +152,137 @@
         }
       ]
     },
-    "configuration": {
-      "title": "Worktrunk",
-      "properties": {
-        "worktrunk.path": {
-          "type": "string",
-          "default": "wt",
-          "scope": "machine",
-          "description": "Path to the worktrunk `wt` executable. Defaults to `wt` on your PATH."
-        },
-        "worktrunk.openIn": {
-          "type": "string",
-          "enum": [
-            "newWindow",
-            "currentWindow"
-          ],
-          "default": "newWindow",
-          "scope": "application",
-          "enumDescriptions": [
-            "Open the worktree in a new window.",
-            "Replace the current window with the worktree."
-          ],
-          "description": "Where to open a worktree after switching to or creating it."
+    "configuration": [
+      {
+        "title": "Worktrunk",
+        "properties": {
+          "worktrunk.path": {
+            "type": "string",
+            "default": "wt",
+            "scope": "machine",
+            "description": "Path to the worktrunk `wt` executable. Defaults to `wt` on your PATH."
+          },
+          "worktrunk.openIn": {
+            "type": "string",
+            "enum": [
+              "newWindow",
+              "currentWindow"
+            ],
+            "default": "newWindow",
+            "scope": "application",
+            "enumDescriptions": [
+              "Open the worktree in a new window.",
+              "Replace the current window with the worktree."
+            ],
+            "description": "Where to open a worktree after switching to or creating it."
+          }
+        }
+      },
+      {
+        "title": "Worktree Colors",
+        "properties": {
+          "worktreeColors.lightness": {
+            "type": "number",
+            "default": 0.5,
+            "minimum": 0,
+            "maximum": 1,
+            "scope": "application",
+            "markdownDescription": "OKLCH lightness (0–1) shared by all worktree colors. Text switches to black above `0.65`."
+          },
+          "worktreeColors.chromaMin": {
+            "type": "number",
+            "default": 0.065,
+            "minimum": 0,
+            "maximum": 0.37,
+            "scope": "application",
+            "markdownDescription": "Lowest OKLCH chroma a worktree can get. Each worktree's chroma is picked from the hash between `chromaMin` and `chromaMax`."
+          },
+          "worktreeColors.chromaMax": {
+            "type": "number",
+            "default": 0.085,
+            "minimum": 0,
+            "maximum": 0.37,
+            "scope": "application",
+            "markdownDescription": "Highest OKLCH chroma. At lightness `0.5`, up to about `0.085` fits in sRGB for every hue; above that, some hues are toned down to fit the screen."
+          },
+          "worktreeColors.hashSource": {
+            "type": "string",
+            "enum": [
+              "branch",
+              "path"
+            ],
+            "default": "branch",
+            "scope": "application",
+            "enumDescriptions": [
+              "Color follows the branch name: a re-created worktree for the same branch gets the same color. Falls back to the path when HEAD is detached.",
+              "Color follows the worktree's folder path."
+            ],
+            "description": "What the color is derived from."
+          },
+          "worktreeColors.targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "border",
+                "titleBar",
+                "statusBar",
+                "activityBar"
+              ],
+              "enumDescriptions": [
+                "Window border and sash hover border.",
+                "Title bar and command center.",
+                "Status bar (bottom), incl. hover, remote indicator and debugging state.",
+                "Activity bar (left, or top when moved there), incl. badges."
+              ]
+            },
+            "default": [
+              "border",
+              "titleBar"
+            ],
+            "scope": "application",
+            "description": "Which parts of the window get colored."
+          },
+          "worktreeColors.colorMainWorktree": {
+            "type": "boolean",
+            "default": false,
+            "scope": "application",
+            "description": "Also color the main worktree (the original checkout), not just linked worktrees."
+          },
+          "worktreeColors.storage": {
+            "type": "string",
+            "enum": [
+              "workspaceFile",
+              "folderSettings"
+            ],
+            "default": "workspaceFile",
+            "scope": "application",
+            "enumDescriptions": [
+              "Reopen each worktree through a generated .code-workspace file kept in the extension's own storage. The repo's .vscode folder is never touched.",
+              "Write the colors to the worktree's .vscode/settings.json (only if that file is not shared)."
+            ],
+            "markdownDescription": "Where the per-worktree colors are stored.\n\n[Open the folder with the generated workspace files](command:worktrunk.colors.revealWorkspaces)"
+          },
+          "worktreeColors.mirrorRepoSettings": {
+            "type": "boolean",
+            "default": true,
+            "scope": "application",
+            "description": "Mirror the repo's shared .vscode/settings.json into the generated workspace file and keep it in sync, so window-level shared settings still apply."
+          },
+          "worktreeColors.autoCleanup": {
+            "type": "boolean",
+            "default": true,
+            "scope": "application",
+            "description": "On startup, delete generated workspace files whose worktree folder no longer exists."
+          },
+          "worktreeColors.autoReopen": {
+            "type": "boolean",
+            "default": true,
+            "scope": "application",
+            "description": "When a worktree is opened as a plain folder, switch to its colored workspace automatically instead of asking."
+          }
         }
       }
-    }
+    ]
   }
 }

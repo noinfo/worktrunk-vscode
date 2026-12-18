@@ -8,7 +8,7 @@ Status: early. See [plans/](plans/README.md) for what's done and what's next.
 
 - **Worktrees view** in the Source Control sidebar: every local worktree of the open repo. Each row shows:
   - `● uncommitted`: staged, modified or untracked files in the worktree.
-  - `⇡2 unpushed`: commits not yet on the branch's upstream. `⇡ never pushed`: the branch has its own commits but no upstream at all.
+  - `⇡2 unpushed`: commits not yet on the branch's upstream. `⇡ never pushed`: the branch has its own commits but no upstream at all. `no upstream`: no upstream and no commits of its own yet.
   - `⇣1 to pull`: the upstream has commits you don't have.
   - `↑3 ↓1 vs main`: commits ahead of and behind the default branch.
   - Rows with uncommitted changes get a `●` badge in the git "modified" color, rows with only unpushed commits a `⇡` badge in the git "untracked" color.

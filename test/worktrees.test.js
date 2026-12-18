@@ -41,6 +41,6 @@ test('tells uncommitted, unpushed and never pushed apart', () => {
   assert.deepStrictEqual(rows.map((r) => [r.description, r.dirty, r.unpushed]), [
     ['⇡2 unpushed · ⇣1 to pull · ↑3 ↓1 vs trunk', false, 2],
     ['● uncommitted · ↑1 vs trunk', true, 0],
-    ['', false, 0],
+    ['no upstream', false, 0],
   ]);
 });

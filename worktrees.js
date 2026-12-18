@@ -23,6 +23,7 @@ function toRow(item, def) {
   if (dirty) parts.push('● uncommitted');
   if (up && up.ahead) parts.push(`⇡${up.ahead} unpushed`);
   if (neverPushed) parts.push('⇡ never pushed');
+  else if (!up && item.branch && !wt.main) parts.push('no upstream');
   if (up && up.behind) parts.push(`⇣${up.behind} to pull`);
   const vs = [db && db.ahead ? `↑${db.ahead}` : '', db && db.behind ? `↓${db.behind}` : ''].filter(Boolean);
   if (vs.length) parts.push(`${vs.join(' ')} vs ${def}`);

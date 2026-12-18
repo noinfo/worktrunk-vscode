@@ -5,32 +5,137 @@
   "version": "0.1.0",
   "publisher": "local",
   "license": "GPL-3.0-or-later",
-  "repository": { "type": "git", "url": "https://github.com/noinfo/worktrunk-vscode" },
-  "engines": { "vscode": "^1.84.0" },
-  "categories": ["SCM Providers", "Other"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noinfo/worktrunk-vscode"
+  },
+  "engines": {
+    "vscode": "^1.84.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
   "main": "./extension.js",
   "activationEvents": [],
-  "scripts": { "test": "node --test" },
+  "scripts": {
+    "test": "node --test"
+  },
   "contributes": {
     "views": {
-      "scm": [{ "id": "worktrunk.worktrees", "name": "Worktrees", "when": "workspaceFolderCount > 0" }]
+      "scm": [
+        {
+          "id": "worktrunk.worktrees",
+          "name": "Worktrees",
+          "when": "workspaceFolderCount > 0"
+        }
+      ]
     },
     "viewsWelcome": [
-      { "view": "worktrunk.worktrees", "contents": "No worktrees found. Is this folder a git repository, and is worktrunk installed?\n[Show Log](command:worktrunk.showLog)" }
+      {
+        "view": "worktrunk.worktrees",
+        "contents": "No worktrees found. Is this folder a git repository, and is worktrunk installed?\n[Show Log](command:worktrunk.showLog)"
+      }
     ],
     "commands": [
-      { "command": "worktrunk.refresh", "title": "Refresh Worktrees", "category": "Worktrunk", "icon": "$(refresh)" },
-      { "command": "worktrunk.showLog", "title": "Show Log", "category": "Worktrunk" }
+      {
+        "command": "worktrunk.switch",
+        "title": "Switch Worktree…",
+        "category": "Worktrunk",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "worktrunk.create",
+        "title": "Create Worktree…",
+        "category": "Worktrunk",
+        "icon": "$(add)"
+      },
+      {
+        "command": "worktrunk.remove",
+        "title": "Remove Worktrees…",
+        "category": "Worktrunk",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "worktrunk.refresh",
+        "title": "Refresh Worktrees",
+        "category": "Worktrunk",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "worktrunk.showLog",
+        "title": "Show Log",
+        "category": "Worktrunk"
+      }
     ],
     "menus": {
-      "view/title": [{ "command": "worktrunk.refresh", "when": "view == worktrunk.worktrees", "group": "navigation" }]
+      "view/title": [
+        {
+          "command": "worktrunk.create",
+          "when": "view == worktrunk.worktrees",
+          "group": "navigation@1"
+        },
+        {
+          "command": "worktrunk.refresh",
+          "when": "view == worktrunk.worktrees",
+          "group": "navigation@2"
+        },
+        {
+          "command": "worktrunk.remove",
+          "when": "view == worktrunk.worktrees",
+          "group": "overflow"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "worktrunk.switch",
+          "when": "view == worktrunk.worktrees && viewItem =~ /^worktree(\\.main)?$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "worktrunk.remove",
+          "when": "view == worktrunk.worktrees && viewItem == worktree",
+          "group": "inline@2"
+        },
+        {
+          "command": "worktrunk.switch",
+          "when": "view == worktrunk.worktrees && viewItem =~ /^worktree(\\.main)?$/",
+          "group": "1_open@1"
+        },
+        {
+          "command": "worktrunk.create",
+          "when": "view == worktrunk.worktrees",
+          "group": "1_open@2"
+        },
+        {
+          "command": "worktrunk.remove",
+          "when": "view == worktrunk.worktrees && viewItem == worktree",
+          "group": "2_remove@1"
+        }
+      ]
     },
     "configuration": {
       "title": "Worktrunk",
       "properties": {
         "worktrunk.path": {
-          "type": "string", "default": "wt", "scope": "machine",
+          "type": "string",
+          "default": "wt",
+          "scope": "machine",
           "description": "Path to the worktrunk `wt` executable. Defaults to `wt` on your PATH."
+        },
+        "worktrunk.openIn": {
+          "type": "string",
+          "enum": [
+            "newWindow",
+            "currentWindow"
+          ],
+          "default": "newWindow",
+          "scope": "application",
+          "enumDescriptions": [
+            "Open the worktree in a new window.",
+            "Replace the current window with the worktree."
+          ],
+          "description": "Where to open a worktree after switching to or creating it."
         }
       }
     }

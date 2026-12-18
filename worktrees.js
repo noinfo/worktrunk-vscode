@@ -30,4 +30,13 @@ function toRow(item) {
   };
 }
 
-module.exports = { parseList };
+/** The hook commands worktrunk wants approved, from its stderr, or null if that isn't the error. */
+function needsApproval(stderr) {
+  if (!stderr.includes('Cannot prompt for approval')) return null;
+  const lines = stderr.split('\n');
+  const start = lines.findIndex((l) => l.includes('needs approval'));
+  const end = lines.findIndex((l) => l.includes('Cannot prompt for approval'));
+  return lines.slice(start + 1, end).join('\n').trim() || stderr.trim();
+}
+
+module.exports = { parseList, needsApproval };

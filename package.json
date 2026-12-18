@@ -42,31 +42,31 @@
       {
         "command": "worktrunk.switch",
         "title": "Switch Worktree…",
-        "category": "Worktrunk",
+        "category": "wt",
         "icon": "$(arrow-right)"
       },
       {
         "command": "worktrunk.create",
         "title": "Create Worktree…",
-        "category": "Worktrunk",
+        "category": "wt",
         "icon": "$(add)"
       },
       {
         "command": "worktrunk.remove",
         "title": "Remove Worktrees…",
-        "category": "Worktrunk",
+        "category": "wt",
         "icon": "$(trash)"
       },
       {
         "command": "worktrunk.refresh",
         "title": "Refresh Worktrees",
-        "category": "Worktrunk",
+        "category": "wt",
         "icon": "$(refresh)"
       },
       {
         "command": "worktrunk.showLog",
         "title": "Show Log",
-        "category": "Worktrunk"
+        "category": "wt"
       }
     ],
     "menus": {

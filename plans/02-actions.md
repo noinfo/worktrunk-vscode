@@ -18,6 +18,7 @@ Status: done, waiting for a test in real VS Code
 - Remove uses `--foreground` so errors can be reported and the list refreshed. `--force` is only passed when you confirmed losing uncommitted changes. Main and the current worktree are never offered for removal.
 - Free text in the Switch picker goes straight to `wt switch`, so all worktrunk shortcuts work (`mr:`, `pr:`, `^`, `-`, paths, MR/PR URLs).
 - Clicking a worktree in the view switches to it. Multi-select in the view removes several at once.
+- Command palette category is `wt` (like the CLI), so commands read `wt: Switch Worktree…` and `wt sw` finds them (Fabian's request).
 
 ## Test notes
 

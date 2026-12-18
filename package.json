@@ -1,0 +1,37 @@
+{
+  "name": "worktrunk-vscode",
+  "displayName": "Worktrunk",
+  "description": "Manage git worktrees with worktrunk (wt) from inside VS Code, hooks included.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "repository": { "type": "git", "url": "https://github.com/noinfo/worktrunk-vscode" },
+  "engines": { "vscode": "^1.84.0" },
+  "categories": ["SCM Providers", "Other"],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "scripts": { "test": "node --test" },
+  "contributes": {
+    "views": {
+      "scm": [{ "id": "worktrunk.worktrees", "name": "Worktrees", "when": "workspaceFolderCount > 0" }]
+    },
+    "viewsWelcome": [
+      { "view": "worktrunk.worktrees", "contents": "No worktrees found. Is this folder a git repository, and is worktrunk installed?\n[Show Log](command:worktrunk.showLog)" }
+    ],
+    "commands": [
+      { "command": "worktrunk.refresh", "title": "Refresh Worktrees", "category": "Worktrunk", "icon": "$(refresh)" },
+      { "command": "worktrunk.showLog", "title": "Show Log", "category": "Worktrunk" }
+    ],
+    "menus": {
+      "view/title": [{ "command": "worktrunk.refresh", "when": "view == worktrunk.worktrees", "group": "navigation" }]
+    },
+    "configuration": {
+      "title": "Worktrunk",
+      "properties": {
+        "worktrunk.path": {
+          "type": "string", "default": "wt", "scope": "machine",
+          "description": "Path to the worktrunk `wt` executable. Defaults to `wt` on your PATH."
+        }
+      }
+    }
+  }
+}

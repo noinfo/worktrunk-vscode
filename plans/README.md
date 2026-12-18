@@ -23,7 +23,7 @@ This folder is the living plan. Each step has its own file with its tasks, decis
 
 | # | Step | Status |
 |---|---|---|
-| 1 | [Scaffold and list worktrees](01-list.md) | in progress |
+| 1 | [Scaffold and list worktrees](01-list.md) | done, needs a test in real VS Code |
 | 2 | [Create, switch and remove through `wt`](02-actions.md) | not started |
 | 3 | [Bring in the colors from worktree-colors](03-colors.md) | not started |
 | 4 | [Polish and package](04-polish.md) | not started |

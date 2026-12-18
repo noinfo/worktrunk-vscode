@@ -1,0 +1,170 @@
+{
+  "schema": 2,
+  "repo": {
+    "default_branch": "main"
+  },
+  "collected": {
+    "ci": false,
+    "summary": false
+  },
+  "items": [
+    {
+      "branch": "main",
+      "head": {
+        "sha": "abc1234b05033f975ae1b0f8b6f44539230ab561",
+        "short_sha": "abc1234",
+        "subject": "init",
+        "committed_at": "2026-12-18T11:28:32Z"
+      },
+      "worktree": {
+        "path": "/home/me/src/repo",
+        "main": true,
+        "current": true,
+        "previous": true,
+        "detached": false,
+        "branch_mismatch": false,
+        "duplicate_branch": false,
+        "changes": {
+          "staged": false,
+          "modified": false,
+          "untracked": false,
+          "renamed": false,
+          "deleted": false,
+          "conflicted": false,
+          "diff": {
+            "added": 0,
+            "deleted": 0
+          }
+        }
+      },
+      "display": {
+        "state": "is_main",
+        "symbols": "^",
+        "statusline": "main  \u001b[2m^\u001b[22m"
+      }
+    },
+    {
+      "branch": "feat-a",
+      "head": {
+        "sha": "dfadee5ef5c9907929c849df76f3c0eec08f057c",
+        "short_sha": "dfadee5",
+        "subject": "feat",
+        "committed_at": "2026-12-18T11:28:49Z"
+      },
+      "worktree": {
+        "path": "/home/me/src/repo.feat-a",
+        "main": false,
+        "current": false,
+        "previous": false,
+        "detached": false,
+        "branch_mismatch": false,
+        "duplicate_branch": false,
+        "changes": {
+          "staged": false,
+          "modified": false,
+          "untracked": true,
+          "renamed": false,
+          "deleted": false,
+          "conflicted": false,
+          "diff": {
+            "added": 1,
+            "deleted": 0
+          }
+        }
+      },
+      "default_branch": {
+        "ahead": 1,
+        "behind": 0,
+        "diff": {
+          "added": 0,
+          "deleted": 0
+        },
+        "orphan": false,
+        "integration": {
+          "reason": "no_added_changes"
+        },
+        "merge_conflicts": false
+      },
+      "display": {
+        "state": "ahead",
+        "symbols": "?↑",
+        "statusline": "feat-a  \u001b[36m?\u001b[39m\u001b[2m↑\u001b[22m  @\u001b[32m+1\u001b[0m  \u001b[32m↑1\u001b[0m"
+      }
+    },
+    {
+      "branch": null,
+      "head": {
+        "sha": "abc1234b05033f975ae1b0f8b6f44539230ab561",
+        "short_sha": "abc1234",
+        "subject": "init",
+        "committed_at": "2026-12-18T11:28:32Z"
+      },
+      "worktree": {
+        "path": "/home/me/src/repo.det",
+        "main": false,
+        "current": false,
+        "previous": false,
+        "detached": true,
+        "branch_mismatch": false,
+        "duplicate_branch": false,
+        "changes": {
+          "staged": false,
+          "modified": false,
+          "untracked": false,
+          "renamed": false,
+          "deleted": false,
+          "conflicted": false,
+          "diff": {
+            "added": 0,
+            "deleted": 0
+          }
+        }
+      },
+      "default_branch": {
+        "ahead": 0,
+        "behind": 0,
+        "diff": {
+          "added": 0,
+          "deleted": 0
+        },
+        "orphan": false,
+        "integration": {
+          "reason": "same_commit"
+        },
+        "merge_conflicts": false
+      },
+      "display": {
+        "state": "empty",
+        "symbols": "_⊘",
+        "statusline": "abc1234  \u001b[33m⊘\u001b[39m\u001b[2m_\u001b[22m"
+      }
+    },
+    {
+      "branch": "lonely",
+      "head": {
+        "sha": "abc1234b05033f975ae1b0f8b6f44539230ab561",
+        "short_sha": "abc1234",
+        "subject": "init",
+        "committed_at": "2026-12-18T11:28:32Z"
+      },
+      "default_branch": {
+        "ahead": 0,
+        "behind": 0,
+        "diff": {
+          "added": 0,
+          "deleted": 0
+        },
+        "orphan": false,
+        "integration": {
+          "reason": "same_commit"
+        },
+        "merge_conflicts": false
+      },
+      "display": {
+        "state": "empty",
+        "symbols": "_/",
+        "statusline": "lonely  \u001b[2m/\u001b[22m\u001b[2m_\u001b[22m"
+      }
+    }
+  ]
+}
